@@ -6,6 +6,7 @@ import { NavigationProgressClient } from '@/components/providers/NavigationProgr
 import { Header } from '@/components/layout/Header';
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary';
 import { LanguageProvider } from '@/lib/i18n';
+import { LangScript } from '@/components/providers/LangScript';
 import { Toaster } from 'sonner';
 import './globals.css';
 
@@ -23,11 +24,8 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="uk" suppressHydrationWarning>
-      <head>
-        {/* Sets lang attribute before React renders so datetime-local inputs use the correct locale */}
-        <script dangerouslySetInnerHTML={{ __html: `try{var l=localStorage.getItem('lang');if(l==='en'||l==='uk')document.documentElement.lang=l;}catch(e){}` }} />
-      </head>
       <body className={inter.className}>
+        <LangScript />
         <QueryProvider>
           <ThemeProvider>
             <LanguageProvider>

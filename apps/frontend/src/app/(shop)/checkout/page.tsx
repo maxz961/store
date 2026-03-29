@@ -4,8 +4,7 @@ import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useForm, FormProvider } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { loadStripe } from '@stripe/stripe-js';
-import { Elements } from '@stripe/react-stripe-js';
+import dynamic from 'next/dynamic';
 import { LogIn } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
@@ -18,7 +17,6 @@ import { api } from '@/lib/api';
 import { DeliveryMethodSection } from './DeliveryMethodSection';
 import { ShippingAddressSection } from './ShippingAddressSection';
 import { OrderSummary } from './OrderSummary';
-import { PaymentSection } from './PaymentSection';
 import { StepBar } from './StepBar';
 import { s } from './page.styled';
 import type { DeliveryMethod, CheckoutStep } from './page.types';
@@ -29,7 +27,10 @@ import {
 } from './page.constants';
 
 
-const stripePromise = loadStripe(process.env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
+const StripePaymentWrapper = dynamic(
+  () => import('./StripePaymentWrapper').then((m) => ({ default: m.StripePaymentWrapper })),
+  { ssr: false, loading: () => <div className="flex min-h-[200px] items-center justify-center"><Spinner /></div> },
+);
 
 
 const CheckoutPage = () => {
@@ -172,14 +173,13 @@ const CheckoutPage = () => {
         <div className={s.layout}>
           <div className={s.formColumn}>
             {clientSecret && (
-              <Elements stripe={stripePromise} options={{ clientSecret }}>
-                <PaymentSection
-                  amount={totalPrice()}
-                  isCreatingOrder={createOrder.isPending}
-                  onSuccess={handlePaymentSuccess}
-                  onBack={handleBack}
-                />
-              </Elements>
+              <StripePaymentWrapper
+                clientSecret={clientSecret}
+                amount={totalPrice()}
+                isCreatingOrder={createOrder.isPending}
+                onSuccess={handlePaymentSuccess}
+                onBack={handleBack}
+              />
             )}
           </div>
 

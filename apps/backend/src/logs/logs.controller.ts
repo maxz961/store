@@ -9,6 +9,8 @@ import {
   HttpStatus,
   Request,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { LogsService } from './logs.service';
 import { CreateLogDto } from './dto/create-log.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -17,11 +19,14 @@ import { Roles } from '../auth/decorators/roles.decorator';
 import { Role } from '@store/shared';
 
 
+@ApiTags('Logs')
 @Controller('logs')
 export class LogsController {
   constructor(private readonly logsService: LogsService) {}
 
   @Post()
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
+  @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.CREATED)
   create(@Body() dto: CreateLogDto, @Request() req: { user?: { id?: string } }) {
     const userId = req.user?.id ?? undefined;

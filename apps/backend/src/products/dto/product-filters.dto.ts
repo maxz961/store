@@ -1,4 +1,4 @@
-import { IsOptional, IsString, IsNumber, Min, IsArray, IsIn, IsBoolean } from "class-validator";
+import { IsOptional, IsString, IsNumber, Min, Max, IsArray, IsIn, IsBoolean } from "class-validator";
 import { Transform, Type } from "class-transformer";
 
 export class ProductFiltersDto {
@@ -37,6 +37,7 @@ export class ProductFiltersDto {
   @IsOptional()
   @IsNumber()
   @Min(1)
+  @Max(100)
   @Type(() => Number)
   limit?: number = 20;
 

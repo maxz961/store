@@ -14,6 +14,7 @@ jest.mock('@store/shared', () => ({
       findFirst: jest.fn(),
       create: jest.fn(),
       count: jest.fn(),
+      groupBy: jest.fn(),
       updateMany: jest.fn(),
     },
   },
@@ -99,12 +100,17 @@ describe('SupportService', () => {
   });
 
   describe('adminGetThreads', () => {
-    it('should return threads with last message and unread count', async () => {
-      (db.supportMessage.findMany as jest.Mock).mockResolvedValue([
-        { userId: 'user-1', createdAt: new Date(), user: mockUser },
+    it('should return threads with last message and unread count (batched)', async () => {
+      (db.supportMessage.findMany as jest.Mock)
+        .mockResolvedValueOnce([
+          { userId: 'user-1', createdAt: new Date(), user: mockUser },
+        ])
+        .mockResolvedValueOnce([
+          { userId: 'user-1', ...mockMessage },
+        ]);
+      (db.supportMessage.groupBy as jest.Mock).mockResolvedValue([
+        { userId: 'user-1', _count: { id: 2 } },
       ]);
-      (db.supportMessage.findFirst as jest.Mock).mockResolvedValue(mockMessage);
-      (db.supportMessage.count as jest.Mock).mockResolvedValue(2);
 
       const result = await service.adminGetThreads();
 
@@ -112,6 +118,22 @@ describe('SupportService', () => {
       expect(result[0].user).toEqual(mockUser);
       expect(result[0].lastMessage).toEqual(mockMessage);
       expect(result[0].unreadCount).toBe(2);
+    });
+
+    it('should return 0 unread when user has no unread messages', async () => {
+      (db.supportMessage.findMany as jest.Mock)
+        .mockResolvedValueOnce([
+          { userId: 'user-1', createdAt: new Date(), user: mockUser },
+        ])
+        .mockResolvedValueOnce([
+          { userId: 'user-1', ...mockMessage },
+        ]);
+      (db.supportMessage.groupBy as jest.Mock).mockResolvedValue([]);
+
+      const result = await service.adminGetThreads();
+
+      expect(result).toHaveLength(1);
+      expect(result[0].unreadCount).toBe(0);
     });
 
     it('should return empty array when no threads', async () => {

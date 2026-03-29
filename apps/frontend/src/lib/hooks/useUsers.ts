@@ -2,6 +2,7 @@
 
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { reportAdminError } from '@/lib/errorReporter';
 
 
 export interface AdminUser {
@@ -31,11 +32,13 @@ export const useUpdateUserRole = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { suppressGlobalError: true },
     mutationFn: ({ id, role }: { id: string; role: string }) =>
       api.patch<AdminUser>(`/users/${id}/role`, { role }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
     },
+    onError: (err) => reportAdminError(err, 'Updating user role'),
   });
 };
 
@@ -43,10 +46,12 @@ export const useBanUser = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { suppressGlobalError: true },
     mutationFn: ({ id, isBanned }: { id: string; isBanned: boolean }) =>
       api.patch<AdminUser>(`/users/${id}/ban`, { isBanned }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'users'] });
     },
+    onError: (err) => reportAdminError(err, 'Banning/unbanning user'),
   });
 };

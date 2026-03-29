@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { reportAdminError } from '@/lib/errorReporter';
 
 
 interface ReviewUser {
@@ -132,6 +133,7 @@ export const useAdminDeleteReview = (productSlug: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { suppressGlobalError: true },
     mutationFn: ({ reviewId, productId }: { reviewId: string; productId: string }) =>
       api.delete(`/reviews/admin/${reviewId}`),
     onSuccess: (_data, variables) => {
@@ -139,6 +141,7 @@ export const useAdminDeleteReview = (productSlug: string) => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'reviews'] });
       if (productSlug) queryClient.invalidateQueries({ queryKey: ['product', productSlug] });
     },
+    onError: (err) => reportAdminError(err, 'Deleting review'),
   });
 };
 
@@ -146,12 +149,14 @@ export const useAdminReply = (productSlug: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { suppressGlobalError: true },
     mutationFn: ({ reviewId, reply }: { reviewId: string; reply: string }) =>
       api.post<Review>(`/reviews/admin/${reviewId}/reply`, { reply }),
     onSuccess: (result) => {
       queryClient.invalidateQueries({ queryKey: ['reviews', result.productId] });
       queryClient.invalidateQueries({ queryKey: ['product', productSlug] });
     },
+    onError: (err) => reportAdminError(err, 'Replying to review'),
   });
 };
 
@@ -159,12 +164,14 @@ export const useAdminDeleteReply = (productSlug: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { suppressGlobalError: true },
     mutationFn: ({ reviewId, productId }: { reviewId: string; productId: string }) =>
       api.delete(`/reviews/admin/${reviewId}/reply`),
     onSuccess: (_data, variables) => {
       queryClient.invalidateQueries({ queryKey: ['reviews', variables.productId] });
       queryClient.invalidateQueries({ queryKey: ['product', productSlug] });
     },
+    onError: (err) => reportAdminError(err, 'Deleting admin reply'),
   });
 };
 

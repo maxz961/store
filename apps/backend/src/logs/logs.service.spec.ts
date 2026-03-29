@@ -94,6 +94,7 @@ describe('LogsService', () => {
       expect(result).toEqual([mockLog]);
       expect(db.errorLog.findMany).toHaveBeenCalledWith({
         orderBy: { createdAt: 'desc' },
+        take: 100,
       });
     });
 

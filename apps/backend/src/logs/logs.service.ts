@@ -19,6 +19,7 @@ export class LogsService {
   async findAll() {
     return db.errorLog.findMany({
       orderBy: { createdAt: 'desc' },
+      take: 100,
     });
   }
 

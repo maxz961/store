@@ -1,5 +1,6 @@
 'use client';
 
+import { memo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Minus, Plus, Trash2 } from 'lucide-react';
@@ -11,7 +12,7 @@ import { s } from './page.styled';
 import type { CartItemProps } from './page.types';
 
 
-export const CartItem = ({ item, onDecrease, onIncrease, onRemove }: CartItemProps) => {
+const CartItemComponent = ({ item, onDecrease, onIncrease, onRemove }: CartItemProps) => {
   const { t, lang } = useLanguage();
   const localizedName = getLocalizedText(lang, item.name, item.nameEn);
 
@@ -65,3 +66,5 @@ export const CartItem = ({ item, onDecrease, onIncrease, onRemove }: CartItemPro
     </div>
   );
 };
+
+export const CartItem = memo(CartItemComponent);

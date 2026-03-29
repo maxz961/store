@@ -107,14 +107,14 @@ export class AnalyticsService {
     ]);
 
     // Build product details for top products
-    const productIds = topProducts.map((t) => t.productId);
+    const productIds = topProducts.map((t: { productId: string }) => t.productId);
     const products = await db.product.findMany({
       where: { id: { in: productIds } },
       select: { id: true, name: true, slug: true, price: true },
     });
 
     const topProductsWithDetails = topProducts.map((t) => ({
-      product: products.find((p) => p.id === t.productId),
+      product: products.find((p: { id: string }) => p.id === t.productId),
       soldCount: t._sum.quantity ?? 0,
     }));
 

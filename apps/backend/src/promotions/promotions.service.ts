@@ -96,6 +96,11 @@ export class PromotionsService {
   async update(id: string, dto: UpdatePromotionDto) {
     await this.findById(id);
 
+    if (dto.slug) {
+      const existing = await db.promotion.findFirst({ where: { slug: dto.slug, NOT: { id } } });
+      if (existing) throw new ConflictException('Slug already exists');
+    }
+
     const { productIds, startDate, endDate, ...data } = dto;
 
     return db.promotion.update({

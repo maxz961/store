@@ -53,7 +53,7 @@ export const useAuth = () => {
     isLoading,
     isAuthenticated: !!user,
     isAdmin: user?.role === 'ADMIN',
-    isManager: user?.role === 'MANAGER',
+    isManager: user?.role === 'MANAGER' || user?.role === 'ADMIN',
     login,
     logout,
     invalidate,

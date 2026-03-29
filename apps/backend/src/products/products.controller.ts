@@ -14,6 +14,8 @@ import {
   HttpCode,
   HttpStatus,
 } from "@nestjs/common";
+import { ApiTags } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 import { FilesInterceptor } from "@nestjs/platform-express";
 import { ProductsService } from "./products.service";
 import { UploadService } from "../upload/upload.service";
@@ -27,6 +29,7 @@ import { Role } from "@store/shared";
 
 const BUCKET = 'product-images';
 
+@ApiTags('Products')
 @Controller("products")
 export class ProductsController {
   constructor(
@@ -54,7 +57,8 @@ export class ProductsController {
   }
 
   @Patch(":id/image-error")
-  @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles(Role.ADMIN, Role.MANAGER)
   @HttpCode(HttpStatus.OK)
   reportImageError(@Param("id") id: string) {
     return this.productsService.reportImageError(id);
@@ -76,6 +80,7 @@ export class ProductsController {
   }
 
   @Post('upload')
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
   @UseGuards(JwtAuthGuard, RolesGuard)
   @Roles(Role.ADMIN, Role.MANAGER)
   @UseInterceptors(FilesInterceptor('images', 6))

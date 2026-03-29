@@ -2,6 +2,7 @@
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { reportAdminError } from '@/lib/errorReporter';
 
 
 interface PromotionProduct {
@@ -132,11 +133,13 @@ export const useCreatePromotion = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { suppressGlobalError: true },
     mutationFn: (data: CreatePromotionInput) => api.post('/promotions', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'promotions'] });
       queryClient.invalidateQueries({ queryKey: ['promotions', 'active'] });
     },
+    onError: (err) => reportAdminError(err, 'Creating promotion'),
   });
 };
 
@@ -144,11 +147,13 @@ export const useUpdatePromotion = (id: string) => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { suppressGlobalError: true },
     mutationFn: (data: UpdatePromotionInput) => api.put(`/promotions/${id}`, data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'promotions'] });
       queryClient.invalidateQueries({ queryKey: ['promotions', 'active'] });
     },
+    onError: (err) => reportAdminError(err, 'Updating promotion'),
   });
 };
 
@@ -156,10 +161,12 @@ export const useDeletePromotion = () => {
   const queryClient = useQueryClient();
 
   return useMutation({
+    meta: { suppressGlobalError: true },
     mutationFn: (id: string) => api.delete(`/promotions/${id}`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['admin', 'promotions'] });
       queryClient.invalidateQueries({ queryKey: ['promotions', 'active'] });
     },
+    onError: (err) => reportAdminError(err, 'Deleting promotion'),
   });
 };
