@@ -1,5 +1,18 @@
 # Store — Next.js + NestJS Интернет-магазин (Turborepo)
 
+## ⚠️ ГЛАВНОЕ ПРАВИЛО — Agent Teams (читать ПЕРВЫМ)
+
+**ЛЮБАЯ задача от пользователя (фича, баг-фикс, рефакторинг, улучшение) ОБЯЗАТЕЛЬНО выполняется через Agent Teams.**
+
+Это правило имеет ВЫСШИЙ приоритет. Нет исключений. Даже если задача кажется простой — запускай Agent Teams.
+
+- Запускать **team-lead** который координирует команду
+- Порядок: **Architect → Backend → Coder → Designer → Reviewer → Security → Optimizer → Patterns → Tester → Manager**
+- Агенты: `.claude/agents/` — `team-lead.md`, `architect.md`, `backend.md`, `coder.md`, `designer.md`, `reviewer.md`, `security.md`, `optimizer.md`, `patterns.md`, `tester.md`, `manager.md`
+- Код без ревью **Reviewer** — НЕ готов
+- Код без тестов **Tester** — НЕ завершён
+- Если задача только фронт — пропустить Backend. Если только бэк — пропустить Coder. Но Reviewer и Tester — ВСЕГДА.
+
 ## Как работать с этим проектом (правила для Claude)
 
 ### 1. Чеклист перед каждой задачей
