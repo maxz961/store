@@ -60,23 +60,43 @@ export class SupportService {
       },
     });
 
-    const result = await Promise.all(
-      threads.map(async (t) => {
-        const lastMessage = await db.supportMessage.findFirst({
-          where: { userId: t.userId },
-          orderBy: { createdAt: 'desc' },
-          select: { ...MESSAGE_SELECT },
-        });
+    const userIds = threads.map((t: { userId: string }) => t.userId);
 
-        const unreadCount = await db.supportMessage.count({
-          where: { userId: t.userId, fromAdmin: false, readAt: null },
-        });
+    if (userIds.length === 0) return [];
 
-        return { user: t.user, lastMessage, unreadCount };
+    const [lastMessages, unreadCounts] = await Promise.all([
+      db.supportMessage.findMany({
+        where: { userId: { in: userIds } },
+        orderBy: { createdAt: 'desc' },
+        distinct: ['userId'],
+        select: { userId: true, ...MESSAGE_SELECT },
       }),
+      db.supportMessage.groupBy({
+        by: ['userId'],
+        where: { userId: { in: userIds }, fromAdmin: false, readAt: null },
+        _count: { id: true },
+      }),
+    ]);
+
+    const lastMessageByUser = new Map(
+      lastMessages.map((m) => [m.userId, m]),
+    );
+    const unreadByUser = new Map(
+      unreadCounts.map((c) => [c.userId, c._count.id]),
     );
 
-    return result;
+    return threads.map((t) => {
+      const lastMsg = lastMessageByUser.get(t.userId);
+      const lastMessage = lastMsg
+        ? { id: lastMsg.id, content: lastMsg.content, fromAdmin: lastMsg.fromAdmin, readAt: lastMsg.readAt, createdAt: lastMsg.createdAt }
+        : null;
+
+      return {
+        user: t.user,
+        lastMessage,
+        unreadCount: unreadByUser.get(t.userId) ?? 0,
+      };
+    });
   }
 
   async adminGetMessages(userId: string) {

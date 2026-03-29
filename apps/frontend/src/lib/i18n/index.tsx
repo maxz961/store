@@ -24,12 +24,15 @@ type Path<T, Prefix extends string = ''> = T extends string
 
 type TranslationKey = Path<Translations>;
 
-function getByPath(obj: Record<string, unknown>, path: string): string {
+type NestedRecord = { [key: string]: string | NestedRecord };
+
+function getByPath(obj: NestedRecord, path: string): string {
   const parts = path.split('.');
-  let current: unknown = obj;
+  let current: string | NestedRecord = obj;
   for (const part of parts) {
-    if (current == null || typeof current !== 'object') return path;
-    current = (current as Record<string, unknown>)[part];
+    if (typeof current === 'string') return path;
+    current = current[part];
+    if (current == null) return path;
   }
   return typeof current === 'string' ? current : path;
 }
@@ -96,10 +99,11 @@ export const LanguageProvider = ({ children }: LanguageProviderProps) => {
 
   const t = useCallback(
     (key: TranslationKey): string => {
-      const dict = translations[lang] as unknown as Record<string, unknown>;
+      const dict: NestedRecord = translations[lang];
       const result = getByPath(dict, key);
       if (result === key) {
-        return getByPath(translations[DEFAULT_LANG] as unknown as Record<string, unknown>, key);
+        const fallback: NestedRecord = translations[DEFAULT_LANG];
+        return getByPath(fallback, key);
       }
       return result;
     },

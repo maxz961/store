@@ -8,6 +8,8 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { SupportService } from './support.service';
 import { SendMessageDto } from './dto/send-message.dto';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
@@ -18,6 +20,7 @@ import { Role } from '@store/shared';
 import type { User } from '@store/shared';
 
 
+@ApiTags('Support')
 @Controller('support')
 export class SupportController {
   constructor(private readonly supportService: SupportService) {}
@@ -29,6 +32,7 @@ export class SupportController {
   }
 
   @Post('messages')
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
   @UseGuards(JwtAuthGuard)
   @HttpCode(HttpStatus.CREATED)
   sendMessage(@GetUser() user: User, @Body() dto: SendMessageDto) {

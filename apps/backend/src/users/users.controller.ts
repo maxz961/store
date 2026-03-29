@@ -1,4 +1,5 @@
 import { Controller, Get, Patch, Param, Body, Query, DefaultValuePipe, ParseIntPipe, UseGuards } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
 import { UsersService } from './users.service';
 import { UpdateRoleDto } from './dto/update-role.dto';
 import { BanUserDto } from './dto/ban-user.dto';
@@ -9,6 +10,7 @@ import { GetUser } from '../auth/decorators/get-user.decorator';
 import { Role } from '@store/shared';
 import type { User } from '@store/shared';
 
+@ApiTags('Users')
 @Controller('users')
 @UseGuards(JwtAuthGuard, RolesGuard)
 @Roles(Role.ADMIN)

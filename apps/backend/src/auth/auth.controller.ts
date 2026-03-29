@@ -8,6 +8,8 @@ import {
   HttpStatus,
 } from "@nestjs/common";
 import { AuthGuard } from "@nestjs/passport";
+import { ApiTags } from "@nestjs/swagger";
+import { Throttle } from "@nestjs/throttler";
 import { Response, Request } from "express";
 import { ConfigService } from "@nestjs/config";
 import { AuthService } from "./auth.service";
@@ -15,6 +17,7 @@ import { JwtAuthGuard } from "./guards/jwt-auth.guard";
 import { GetUser } from "./decorators/get-user.decorator";
 import type { User } from "@store/shared";
 
+@ApiTags('Auth')
 @Controller("auth")
 export class AuthController {
   constructor(
@@ -29,6 +32,7 @@ export class AuthController {
   }
 
   @Get("google/callback")
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
   @UseGuards(AuthGuard("google"))
   async googleCallback(@Req() req: Request, @Res() res: Response) {
     const user = req.user as User;

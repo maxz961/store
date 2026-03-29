@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, memo } from 'react';
 import Image from 'next/image';
 import { Trash2, MessageSquare, Pencil } from 'lucide-react';
 import { If, Then, Else, When } from 'react-if';
@@ -13,7 +13,7 @@ import type { ReviewCardProps } from './ReviewCard.types';
 import { s } from '../ReviewModal/ReviewModal.styled';
 
 
-export const ReviewCard = ({
+const ReviewCardComponent = ({
   review,
   onImageClick,
   onEditReview,
@@ -191,3 +191,5 @@ export const ReviewCard = ({
     </div>
   );
 };
+
+export const ReviewCard = memo(ReviewCardComponent);

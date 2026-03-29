@@ -1,8 +1,7 @@
 import { Injectable, NotFoundException, ConflictException } from "@nestjs/common";
 import { db } from "@store/shared";
 import { CreateCategoryDto } from "./dto/create-category.dto";
-
-export { CreateCategoryDto };
+import { UpdateCategoryDto } from "./dto/update-category.dto";
 
 @Injectable()
 export class CategoriesService {
@@ -33,7 +32,7 @@ export class CategoriesService {
     return db.category.create({ data: dto });
   }
 
-  async update(id: string, dto: Partial<CreateCategoryDto>) {
+  async update(id: string, dto: UpdateCategoryDto) {
     await this.findById(id);
 
     if (dto.slug) {

@@ -1,0 +1,1 @@
+export { LangScript } from './LangScript';

@@ -69,7 +69,7 @@ describe('OrdersPage', () => {
       isAuthenticated: true,
     };
     mockOrdersState = {
-      data: mockOrders,
+      data: { items: mockOrders, total: 2, page: 1, limit: 50, totalPages: 1 },
       isLoading: false,
     };
   });
@@ -104,7 +104,7 @@ describe('OrdersPage', () => {
   });
 
   it('shows empty state when no orders', () => {
-    mockOrdersState = { data: [], isLoading: false };
+    mockOrdersState = { data: { items: [], total: 0, page: 1, limit: 50, totalPages: 0 }, isLoading: false };
     render(<OrdersPage />);
     expect(screen.getByText('No orders yet')).toBeInTheDocument();
     expect(screen.getByText('Go to the catalog and place your first order')).toBeInTheDocument();

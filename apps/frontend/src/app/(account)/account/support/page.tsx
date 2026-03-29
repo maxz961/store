@@ -6,17 +6,15 @@ import { useRef, useEffect, useState, useCallback, KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { MessageCircle } from 'lucide-react';
+import { If, Then, Else, When } from 'react-if';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/Spinner';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { useMyMessages, useSendMessage } from '@/lib/hooks/useSupport';
 import { useLanguage } from '@/lib/i18n';
+import { formatTime } from '@/lib/constants/format';
 import { s } from './page.styled';
-
-
-const formatTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 
 
 const SupportPage = () => {
@@ -96,22 +94,24 @@ const SupportPage = () => {
 
       <div className={s.chatCard}>
         <div className={s.chatMessages}>
-          {isLoading && (
+          <When condition={isLoading}>
             <div className="flex justify-center py-8"><Spinner /></div>
-          )}
+          </When>
 
-          {!isLoading && messages.length === 0 && (
+          <When condition={!isLoading && messages.length === 0}>
             <div className={s.emptyState}>
               <MessageCircle className={s.emptyIcon} />
               <p className={s.emptyTitle}>{t('support.noMessages')}</p>
               <p className={s.emptyText}>{t('support.noMessagesText')}</p>
             </div>
-          )}
+          </When>
 
           {messages.map((msg) => (
             <div key={msg.id} className={msg.fromAdmin ? s.messageRowAdmin : s.messageRowUser}>
               <div className={msg.fromAdmin ? s.messageWrapperAdmin : s.messageWrapperUser}>
-                {msg.fromAdmin && <p className={s.adminLabel}>{t('support.adminLabel')}</p>}
+                <When condition={msg.fromAdmin}>
+                  <p className={s.adminLabel}>{t('support.adminLabel')}</p>
+                </When>
                 <div className={msg.fromAdmin ? s.bubbleAdmin : s.bubbleUser}>
                   {msg.content}
                 </div>
@@ -136,7 +136,10 @@ const SupportPage = () => {
               rows={1}
             />
             <Button className={s.sendButton} onClick={handleSend} disabled={!text.trim() || sendMessage.isPending}>
-              {sendMessage.isPending ? <Spinner size="sm" /> : t('support.send')}
+              <If condition={sendMessage.isPending}>
+                <Then><Spinner size="sm" /></Then>
+                <Else>{t('support.send')}</Else>
+              </If>
             </Button>
           </div>
         </div>

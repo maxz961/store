@@ -1,4 +1,4 @@
-import { Injectable, NotFoundException, BadRequestException } from "@nestjs/common";
+import { Injectable, NotFoundException, BadRequestException, ForbiddenException } from "@nestjs/common";
 import { db, OrderStatus, Prisma } from "@store/shared";
 import { CreateOrderDto } from "./dto/create-order.dto";
 import { UpdateOrderStatusDto } from "./dto/update-order-status.dto";
@@ -16,7 +16,7 @@ export class OrdersService {
     }
 
     for (const item of dto.items) {
-      const product = products.find((p) => p.id === item.productId)!;
+      const product = products.find((p: { id: string }) => p.id === item.productId)!;
       if (product.stock < item.quantity) {
         throw new BadRequestException(
           `Insufficient stock for product "${product.name}"`,
@@ -25,7 +25,7 @@ export class OrdersService {
     }
 
     const totalAmount = dto.items.reduce((sum, item) => {
-      const product = products.find((p) => p.id === item.productId)!;
+      const product = products.find((p: { id: string }) => p.id === item.productId)!;
       return sum + Number(product.price) * item.quantity;
     }, 0);
 
@@ -39,7 +39,7 @@ export class OrdersService {
           paymentIntentId: dto.paymentIntentId ?? null,
           orderItems: {
             create: dto.items.map((item) => {
-              const product = products.find((p) => p.id === item.productId)!;
+              const product = products.find((p: { id: string }) => p.id === item.productId)!;
               return {
                 productId: item.productId,
                 quantity: item.quantity,
@@ -64,12 +64,22 @@ export class OrdersService {
     return order;
   }
 
-  async findAllForUser(userId: string) {
-    return db.order.findMany({
-      where: { userId },
-      include: { orderItems: { include: { product: true } } },
-      orderBy: { createdAt: "desc" },
-    });
+  async findAllForUser(userId: string, rawPage?: number | string) {
+    const page = Math.max(1, Number(rawPage) || 1);
+    const limit = 50;
+
+    const [items, total] = await Promise.all([
+      db.order.findMany({
+        where: { userId },
+        include: { orderItems: { include: { product: true } } },
+        orderBy: { createdAt: "desc" },
+        skip: (page - 1) * limit,
+        take: limit,
+      }),
+      db.order.count({ where: { userId } }),
+    ]);
+
+    return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
   async findAll(
@@ -102,7 +112,7 @@ export class OrdersService {
     return { items, total, page, limit, totalPages: Math.ceil(total / limit) };
   }
 
-  async findById(id: string) {
+  async findById(id: string, userId?: string, role?: string) {
     const order = await db.order.findUnique({
       where: { id },
       include: {
@@ -111,6 +121,11 @@ export class OrdersService {
       },
     });
     if (!order) throw new NotFoundException(`Order ${id} not found`);
+
+    if (userId && order.userId !== userId && role !== 'ADMIN' && role !== 'MANAGER') {
+      throw new ForbiddenException('You do not have access to this order');
+    }
+
     return order;
   }
 
@@ -119,6 +134,10 @@ export class OrdersService {
     return db.order.update({
       where: { id },
       data: { status: dto.status },
+      include: {
+        user: { select: { id: true, name: true, email: true, image: true } },
+        orderItems: { include: { product: true } },
+      },
     });
   }
 }

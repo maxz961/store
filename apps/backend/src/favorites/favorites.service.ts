@@ -70,6 +70,6 @@ export class FavoritesService {
       where: { userId },
       select: { productId: true },
     });
-    return favorites.map((f) => f.productId);
+    return favorites.map((f: { productId: string }) => f.productId);
   }
 }
