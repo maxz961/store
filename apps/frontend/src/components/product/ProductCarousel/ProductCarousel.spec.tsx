@@ -2,6 +2,10 @@ import { render, screen, fireEvent } from '@testing-library/react';
 import type { Product } from '@/components/product/ProductCard/ProductCard.types';
 
 
+jest.mock('sonner', () => ({
+  toast: { info: jest.fn(), error: jest.fn() },
+}));
+
 jest.mock('@/lib/i18n', () => ({
   useLanguage: () => ({
     lang: 'en',
@@ -14,6 +18,7 @@ jest.mock('@/lib/i18n', () => ({
         'product.noPhoto': 'No photo',
         'favorites.title': 'Favorites',
         'favorites.empty': 'No favorites yet',
+        'favorites.loginToFavorite': 'Sign in to add to favorites',
       };
       return map[key] ?? key;
     },
@@ -43,11 +48,17 @@ jest.mock('@/lib/hooks/useFavorites', () => ({
   useRemoveFavorite: () => ({ mutate: jest.fn() }),
 }));
 
+jest.mock('@/components/ui/Spinner', () => ({
+  Spinner: () => <div data-testid="spinner" />,
+}));
+
 jest.mock('lucide-react', () => ({
   ChevronLeft: (props: Record<string, unknown>) => <div data-testid="chevron-left" {...props} />,
   ChevronRight: (props: Record<string, unknown>) => <div data-testid="chevron-right" {...props} />,
   ShoppingCart: (props: Record<string, unknown>) => <div data-testid="icon-cart" {...props} />,
   ImageOff: (props: Record<string, unknown>) => <div data-testid="icon-image-off" {...props} />,
+  Heart: (props: Record<string, unknown>) => <div data-testid="icon-heart" {...props} />,
+  Check: (props: Record<string, unknown>) => <div data-testid="icon-check" {...props} />,
 }));
 
 jest.mock('react-if', () => ({

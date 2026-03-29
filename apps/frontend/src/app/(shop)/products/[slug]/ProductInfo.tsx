@@ -3,6 +3,7 @@
 import { useState, useCallback } from 'react';
 import { ShoppingCart, Minus, Plus, Heart, Check } from 'lucide-react';
 import { If, Then, Else, When } from 'react-if';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/Spinner';
@@ -55,13 +56,17 @@ export const ProductInfo = ({ product, previewMode = false }: ProductInfoProps) 
   }, [previewMode, product.stock]);
 
   const handleToggleFavorite = useCallback(() => {
-    if (previewMode || !isAuthenticated) return;
+    if (previewMode) return;
+    if (!isAuthenticated) {
+      toast.info(t('favorites.loginToFavorite'));
+      return;
+    }
     if (isFavorite) {
       removeFavorite.mutate(product.id);
     } else {
       addFavorite.mutate(product.id);
     }
-  }, [previewMode, isAuthenticated, isFavorite, product.id, addFavorite, removeFavorite]);
+  }, [previewMode, isAuthenticated, isFavorite, product.id, addFavorite, removeFavorite, t]);
 
   const handleAddToCart = useCallback(() => {
     if (previewMode) return;
@@ -178,19 +183,17 @@ export const ProductInfo = ({ product, previewMode = false }: ProductInfoProps) 
             </When>
             {addToCartLabel}
           </Button>
-          <When condition={isAuthenticated}>
-            <button
-              className={cn(s.favoriteButton, isFavorite && s.favoriteButtonActive)}
-              onClick={handleToggleFavorite}
-              disabled={isFavoritePending}
-              aria-label={isFavorite ? t('favorites.empty') : t('favorites.title')}
-            >
-              <If condition={isFavoritePending}>
-                <Then><Spinner size="sm" /></Then>
-                <Else><Heart className={cn(s.favoriteIcon, isFavorite ? s.favoriteIconActive : s.favoriteIconInactive)} /></Else>
-              </If>
-            </button>
-          </When>
+          <button
+            className={cn(s.favoriteButton, isFavorite && s.favoriteButtonActive)}
+            onClick={handleToggleFavorite}
+            disabled={isFavoritePending}
+            aria-label={isFavorite ? t('favorites.empty') : t('favorites.title')}
+          >
+            <If condition={isFavoritePending}>
+              <Then><Spinner size="sm" /></Then>
+              <Else><Heart className={cn(s.favoriteIcon, isFavorite ? s.favoriteIconActive : s.favoriteIconInactive)} /></Else>
+            </If>
+          </button>
         </div>
       </When>
     </div>

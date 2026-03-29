@@ -168,6 +168,7 @@ export const uk: Translations = {
     notAuth: 'Ви не авторизовані',
     notAuthText: 'Увійдіть, щоб переглянути обрані товари',
     login: 'Увійти',
+    loginToFavorite: 'Увійдіть, щоб додати в обрані',
   },
 
   promotions: {

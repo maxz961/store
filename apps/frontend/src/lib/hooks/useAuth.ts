@@ -2,29 +2,18 @@
 
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { AUTH_QUERY_KEY, authQueryFn } from '@/lib/queries/auth';
+import type { AuthUser } from '@/lib/queries/auth';
 
 
-interface User {
-  id: string;
-  email: string;
-  name: string | null;
-  image: string | null;
-  role: 'CUSTOMER' | 'MANAGER' | 'ADMIN';
-  createdAt: string;
-}
+export type { AuthUser };
 
 export const useAuth = () => {
   const queryClient = useQueryClient();
 
   const { data: user, isLoading } = useQuery({
-    queryKey: ['auth', 'me'],
-    queryFn: async () => {
-      try {
-        return await api.get<User>('/auth/me');
-      } catch {
-        return null;
-      }
-    },
+    queryKey: AUTH_QUERY_KEY,
+    queryFn: () => authQueryFn(false),
     staleTime: 5 * 60 * 1000,
     retry: false,
   });
@@ -35,7 +24,7 @@ export const useAuth = () => {
     } catch {
       // cookie may already be cleared
     }
-    queryClient.setQueryData(['auth', 'me'], null);
+    queryClient.setQueryData(AUTH_QUERY_KEY, null);
     window.location.href = '/';
   };
 
@@ -45,7 +34,7 @@ export const useAuth = () => {
   };
 
   const invalidate = () => {
-    queryClient.invalidateQueries({ queryKey: ['auth', 'me'] });
+    queryClient.invalidateQueries({ queryKey: AUTH_QUERY_KEY });
   };
 
   return {
