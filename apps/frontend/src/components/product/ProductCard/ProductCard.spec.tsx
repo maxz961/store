@@ -1,6 +1,11 @@
 import { render, screen, fireEvent, act } from '@testing-library/react';
+import { toast } from 'sonner';
 import type { Product } from './ProductCard.types';
 
+
+jest.mock('sonner', () => ({
+  toast: { info: jest.fn(), error: jest.fn() },
+}));
 
 jest.mock('@/lib/i18n', () => ({
   useLanguage: () => ({
@@ -14,6 +19,7 @@ jest.mock('@/lib/i18n', () => ({
         'product.noPhoto': 'No photo',
         'favorites.title': 'Favorites',
         'favorites.empty': 'No favorites yet',
+        'favorites.loginToFavorite': 'Sign in to add to favorites',
       };
       return map[key] ?? key;
     },
@@ -106,6 +112,7 @@ const baseProduct: Product = {
 describe('ProductCard', () => {
   beforeEach(() => {
     mockAddItem.mockClear();
+    jest.clearAllMocks();
   });
 
   it('renders product name, category and price', () => {
@@ -181,6 +188,7 @@ describe('ProductCard', () => {
     expect(mockAddItem).toHaveBeenCalledWith({
       id: '1',
       name: 'Тестовый товар',
+      nameEn: undefined,
       price: 99.99,
       imageUrl: 'https://example.com/img.jpg',
       slug: 'test-product',
@@ -229,5 +237,17 @@ describe('ProductCard', () => {
     expect(screen.getByText('Тег 1')).toBeInTheDocument();
     expect(screen.getByText('Тег 3')).toBeInTheDocument();
     expect(screen.queryByText('Тег 4')).not.toBeInTheDocument();
+  });
+
+  it('always renders favorite button regardless of auth state', () => {
+    render(<ProductCard product={baseProduct} />);
+    expect(screen.getByLabelText('Favorites')).toBeInTheDocument();
+    expect(screen.getByTestId('icon-heart')).toBeInTheDocument();
+  });
+
+  it('shows toast when unauthenticated user clicks favorite', () => {
+    render(<ProductCard product={baseProduct} />);
+    fireEvent.click(screen.getByLabelText('Favorites'));
+    expect(toast.info).toHaveBeenCalledWith('Sign in to add to favorites');
   });
 });

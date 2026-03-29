@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { ShoppingCart, ImageOff, Heart, Check } from 'lucide-react';
 import { If, Then, Else, When } from 'react-if';
+import { toast } from 'sonner';
 import { Badge } from '@/components/ui/badge';
 import { Spinner } from '@/components/ui/Spinner';
 import { StarRating } from '@/components/ui/StarRating';
@@ -59,7 +60,10 @@ const ProductCardComponent = ({ product }: Props) => {
   const handleToggleFavorite = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!isAuthenticated) return;
+    if (!isAuthenticated) {
+      toast.info(t('favorites.loginToFavorite'));
+      return;
+    }
     if (isFavorite) {
       removeFavorite.mutate(product.id);
     } else {
@@ -110,19 +114,17 @@ const ProductCardComponent = ({ product }: Props) => {
         <When condition={!!discount}>
           <span className={s.discount}>-{discount}%</span>
         </When>
-        <When condition={isAuthenticated}>
-          <button
-            className={s.favoriteButton}
-            onClick={handleToggleFavorite}
-            disabled={isFavoritePending}
-            aria-label={isFavorite ? t('favorites.empty') : t('favorites.title')}
-          >
-            <If condition={isFavoritePending}>
-              <Then><Spinner size="sm" /></Then>
-              <Else><Heart className={cn(s.favoriteIcon, isFavorite ? s.favoriteIconActive : s.favoriteIconInactive)} /></Else>
-            </If>
-          </button>
-        </When>
+        <button
+          className={s.favoriteButton}
+          onClick={handleToggleFavorite}
+          disabled={isFavoritePending}
+          aria-label={isFavorite ? t('favorites.empty') : t('favorites.title')}
+        >
+          <If condition={isFavoritePending}>
+            <Then><Spinner size="sm" /></Then>
+            <Else><Heart className={cn(s.favoriteIcon, isFavorite ? s.favoriteIconActive : s.favoriteIconInactive)} /></Else>
+          </If>
+        </button>
       </Link>
 
       <div className={s.content}>
