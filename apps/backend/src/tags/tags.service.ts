@@ -1,5 +1,7 @@
 import { Injectable, NotFoundException, ConflictException } from "@nestjs/common";
 import { db } from "@store/shared";
+import { CreateTagDto } from "./dto/create-tag.dto";
+import { UpdateTagDto } from "./dto/update-tag.dto";
 
 @Injectable()
 export class TagsService {
@@ -16,7 +18,7 @@ export class TagsService {
     return tag;
   }
 
-  async create(data: { name: string; nameEn: string; slug: string; color?: string }) {
+  async create(data: CreateTagDto) {
     const [existingSlug, existingName] = await Promise.all([
       db.tag.findFirst({ where: { slug: data.slug } }),
       db.tag.findFirst({ where: { name: data.name } }),
@@ -26,7 +28,7 @@ export class TagsService {
     return db.tag.create({ data });
   }
 
-  async update(id: string, data: { name?: string; nameEn?: string; slug?: string; color?: string }) {
+  async update(id: string, data: UpdateTagDto) {
     const tag = await db.tag.findUnique({ where: { id } });
     if (!tag) throw new NotFoundException(`Tag ${id} not found`);
 

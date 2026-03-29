@@ -4,16 +4,13 @@ import { use, useRef, useEffect, useState, useCallback, KeyboardEvent } from 're
 import Link from 'next/link';
 import Image from 'next/image';
 import { ArrowLeft } from 'lucide-react';
-import { When } from 'react-if';
+import { If, Then, Else, When } from 'react-if';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/Spinner';
 import { useAdminThread, useAdminReply } from '@/lib/hooks/useSupport';
+import { formatTime } from '@/lib/constants/format';
 import { getInitials } from '@/lib/utils';
 import { s } from './page.styled';
-
-
-const formatTime = (iso: string) =>
-  new Date(iso).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
 
 
 const AdminSupportThreadPage = ({ params }: { params: Promise<{ userId: string }> }) => {
@@ -97,11 +94,11 @@ const AdminSupportThreadPage = ({ params }: { params: Promise<{ userId: string }
 
       <div className={s.chatCard}>
         <div className={s.chatMessages}>
-          {messages.length === 0 && (
+          <When condition={messages.length === 0}>
             <div className={s.emptyState}>
               <p className={s.emptyText}>Нет сообщений</p>
             </div>
-          )}
+          </When>
 
           {messages.map((msg) => (
             <div key={msg.id} className={msg.fromAdmin ? s.messageRowAdmin : s.messageRowUser}>
@@ -133,7 +130,10 @@ const AdminSupportThreadPage = ({ params }: { params: Promise<{ userId: string }
               rows={1}
             />
             <Button className={s.sendButton} onClick={handleSend} disabled={!text.trim() || reply.isPending}>
-              {reply.isPending ? <Spinner size="sm" /> : 'Отправить'}
+              <If condition={reply.isPending}>
+                <Then><Spinner size="sm" /></Then>
+                <Else>Отправить</Else>
+              </If>
             </Button>
           </div>
         </div>

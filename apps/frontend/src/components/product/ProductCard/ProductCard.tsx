@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, memo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ShoppingCart, ImageOff, Heart, Check } from 'lucide-react';
@@ -19,7 +19,7 @@ import type { Props } from './ProductCard.types';
 import { s } from './ProductCard.styled';
 
 
-export const ProductCard = ({ product }: Props) => {
+const ProductCardComponent = ({ product }: Props) => {
   const addItem = useCartStore((state) => state.addItem);
   const { isAuthenticated } = useAuth();
   const { lang, t } = useLanguage();
@@ -205,3 +205,5 @@ export const ProductCard = ({ product }: Props) => {
     </div>
   );
 };
+
+export const ProductCard = memo(ProductCardComponent);

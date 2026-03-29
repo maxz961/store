@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
+import dynamic from 'next/dynamic';
 import { useAnalyticsSummary } from '@/lib/hooks/useAdmin';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { useLanguage } from '@/lib/i18n';
@@ -8,14 +9,40 @@ import { langToLocale } from '@/lib/utils';
 import { s } from './page.styled';
 import { STATUS_LABELS, PIE_COLORS, DELIVERY_LABELS } from '@/lib/constants/order';
 import { StatsSection } from './StatsSection';
-import { OrdersByStatusCard } from './OrdersByStatusCard';
-import { TopProductsCard } from './TopProductsCard';
-import { RevenueChart } from './RevenueChart';
-import { RevenueByCategoryCard } from './RevenueByCategoryCard';
-import { DeliveryMethodCard } from './DeliveryMethodCard';
-import { RatingDistributionCard } from './RatingDistributionCard';
-import { AovTrendChart } from './AovTrendChart';
-import { LowStockCard } from './LowStockCard';
+
+
+const OrdersByStatusCard = dynamic(
+  () => import('./OrdersByStatusCard').then(m => ({ default: m.OrdersByStatusCard })),
+  { ssr: false },
+);
+const TopProductsCard = dynamic(
+  () => import('./TopProductsCard').then(m => ({ default: m.TopProductsCard })),
+  { ssr: false },
+);
+const RevenueChart = dynamic(
+  () => import('./RevenueChart').then(m => ({ default: m.RevenueChart })),
+  { ssr: false },
+);
+const RevenueByCategoryCard = dynamic(
+  () => import('./RevenueByCategoryCard').then(m => ({ default: m.RevenueByCategoryCard })),
+  { ssr: false },
+);
+const DeliveryMethodCard = dynamic(
+  () => import('./DeliveryMethodCard').then(m => ({ default: m.DeliveryMethodCard })),
+  { ssr: false },
+);
+const RatingDistributionCard = dynamic(
+  () => import('./RatingDistributionCard').then(m => ({ default: m.RatingDistributionCard })),
+  { ssr: false },
+);
+const AovTrendChart = dynamic(
+  () => import('./AovTrendChart').then(m => ({ default: m.AovTrendChart })),
+  { ssr: false },
+);
+const LowStockCard = dynamic(
+  () => import('./LowStockCard').then(m => ({ default: m.LowStockCard })),
+  { ssr: false },
+);
 
 
 const DashboardPage = () => {

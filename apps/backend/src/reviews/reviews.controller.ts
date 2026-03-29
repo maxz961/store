@@ -13,6 +13,8 @@ import {
   HttpCode,
   HttpStatus,
 } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
 import { FilesInterceptor } from '@nestjs/platform-express';
 import { ReviewsService } from './reviews.service';
 import { UploadService } from '../upload/upload.service';
@@ -28,6 +30,7 @@ import type { User } from '@store/shared';
 
 const BUCKET = 'review-images';
 
+@ApiTags('Reviews')
 @Controller('reviews')
 export class ReviewsController {
   constructor(
@@ -36,6 +39,7 @@ export class ReviewsController {
   ) {}
 
   @Post('upload')
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
   @UseGuards(JwtAuthGuard)
   @UseInterceptors(FilesInterceptor('images', 5))
   async uploadImages(@UploadedFiles() files: Express.Multer.File[]) {
@@ -46,6 +50,7 @@ export class ReviewsController {
   }
 
   @Post(':productId')
+  @Throttle({ default: { ttl: 60000, limit: 10 } })
   @UseGuards(JwtAuthGuard)
   create(
     @GetUser() user: User,

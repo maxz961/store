@@ -5,6 +5,7 @@ import { Search } from 'lucide-react';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { When, If, Then, Else } from 'react-if';
 import { Spinner } from '@/components/ui/Spinner';
+import { TextField } from '@/components/ui/TextField';
 import { useUsers, useUpdateUserRole, useBanUser } from '@/lib/hooks/useUsers';
 import { useAuth } from '@/lib/hooks/useAuth';
 import { s } from './page.styled';
@@ -64,12 +65,13 @@ const AdminUsersPage = () => {
       <div className={s.header}>
         <div className={s.searchWrapper}>
           <Search className={s.searchIcon} />
-          <input
-            type="text"
+          <TextField
+            label="Search"
             value={query}
             onChange={handleSearchChange}
             placeholder="Search by name or email..."
-            className={s.searchInput}
+            className="[&>label]:sr-only [&>div]:mt-0"
+            inputClassName={s.searchInput}
           />
         </div>
       </div>

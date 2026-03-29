@@ -49,6 +49,7 @@ export const useAnalyticsSummary = () =>
   useQuery({
     queryKey: ['admin', 'analytics', 'summary'],
     queryFn: () => api.get<AnalyticsSummary>('/admin/analytics/summary'),
+    staleTime: 2 * 60 * 1000,
     retry: false,
   });
 
@@ -109,8 +110,10 @@ export const useCreateProduct = () => {
 
 export const useUploadProductImages = () =>
   useMutation({
+    meta: { suppressGlobalError: true },
     mutationFn: (files: File[]) =>
       api.uploadFiles<{ urls: string[] }>('/products/upload', files),
+    onError: (err) => reportAdminError(err, 'Uploading product images'),
   });
 
 interface UpdateProductInput extends Partial<CreateProductInput> {
@@ -208,6 +211,7 @@ export const useAdminProducts = (params: AdminProductsParams) =>
       if (params.imageError) sp.set('imageError', 'true');
       return api.get<AdminProductsResponse>(`/products/admin?${sp.toString()}`);
     },
+    staleTime: 60 * 1000,
     retry: false,
   });
 
@@ -243,6 +247,7 @@ export const useAdminOrders = (params: AdminOrdersParams) =>
       if (params.sortOrder) sp.set('sortOrder', params.sortOrder);
       return api.get<AdminOrdersResponse>(`/orders/admin?${sp.toString()}`);
     },
+    staleTime: 60 * 1000,
     retry: false,
   });
 

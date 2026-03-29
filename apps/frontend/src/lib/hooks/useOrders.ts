@@ -34,10 +34,18 @@ interface Order {
   orderItems: OrderItem[];
 }
 
+interface PaginatedOrders {
+  items: Order[];
+  total: number;
+  page: number;
+  limit: number;
+  totalPages: number;
+}
+
 export const useMyOrders = () =>
   useQuery({
     queryKey: ['orders', 'my'],
-    queryFn: () => api.get<Order[]>('/orders/my'),
+    queryFn: () => api.get<PaginatedOrders>('/orders/my'),
     retry: false,
   });
 

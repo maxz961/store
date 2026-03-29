@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api';
+import { reportAdminError } from '@/lib/errorReporter';
 
 
 export interface SupportMessage {
@@ -78,11 +79,13 @@ export const useAdminThread = (userId: string) =>
 export const useAdminReply = (userId: string) => {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { suppressGlobalError: true },
     mutationFn: (content: string) =>
       api.post<SupportMessage>(`/support/admin/threads/${userId}/reply`, { content }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['support', 'admin', 'thread', userId] });
       queryClient.invalidateQueries({ queryKey: ['support', 'admin', 'threads'] });
     },
+    onError: (err) => reportAdminError(err, 'Replying to support thread'),
   });
 };

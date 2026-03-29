@@ -8,6 +8,7 @@ export class CreateLogDto {
 
   @IsString()
   @IsOptional()
+  @MaxLength(50000)
   stack?: string;
 
   @IsString()

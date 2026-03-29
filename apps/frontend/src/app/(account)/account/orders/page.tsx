@@ -18,7 +18,8 @@ import { OrderSkeleton } from './OrderSkeleton';
 const OrdersPage = () => {
   const { t } = useLanguage();
   const { user, isLoading: authLoading, isAuthenticated } = useAuth();
-  const { data: orders, isLoading: ordersLoading } = useMyOrders();
+  const { data: ordersData, isLoading: ordersLoading } = useMyOrders();
+  const orders = ordersData?.items ?? [];
 
   const isLoading = authLoading || ordersLoading;
 
@@ -60,7 +61,7 @@ const OrdersPage = () => {
     <div className={s.page}>
       <Breadcrumbs items={breadcrumbs} />
 
-      <If condition={!orders || orders.length === 0}>
+      <If condition={orders.length === 0}>
         <Then>
           <div className={s.empty}>
             <Package className={s.emptyIcon} />
@@ -73,7 +74,7 @@ const OrdersPage = () => {
         </Then>
         <Else>
           <div className={s.list}>
-            {orders?.map((order) => (
+            {orders.map((order) => (
               <OrderCard key={order.id} order={order} />
             ))}
           </div>
