@@ -165,6 +165,7 @@ export const en = {
     notAuth: 'You are not signed in',
     notAuthText: 'Sign in to view your favorites',
     login: 'Sign in',
+    loginToFavorite: 'Sign in to add to favorites',
   },
 
   promotions: {
