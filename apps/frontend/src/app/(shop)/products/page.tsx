@@ -1,7 +1,6 @@
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { createServerQueryClient } from '@/lib/queryHelpers';
 import { buildProductsSearchParams } from '@/lib/buildProductsParams';
-import { AUTH_QUERY_KEY, authQueryFn } from '@/lib/queries/auth';
 import { api } from '@/lib/api';
 import { ProductsPageClient } from './ProductsPageClient';
 import type { Category, Tag } from '@/lib/hooks/useProducts';
@@ -56,10 +55,6 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     queryClient.prefetchQuery({
       queryKey: ['tags'],
       queryFn: () => api.get<Tag[]>('/tags', { server: true }),
-    }),
-    queryClient.prefetchQuery({
-      queryKey: AUTH_QUERY_KEY,
-      queryFn: () => authQueryFn(true),
     }),
   ]);
 
