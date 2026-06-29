@@ -4,7 +4,6 @@ import { notFound } from 'next/navigation';
 import { dehydrate, HydrationBoundary } from '@tanstack/react-query';
 import { api, ApiError } from '@/lib/api';
 import { createServerQueryClient } from '@/lib/queryHelpers';
-import { AUTH_QUERY_KEY, authQueryFn } from '@/lib/queries/auth';
 import { ProductPageClient } from './ProductPageClient';
 import type { Props } from './page.types';
 
@@ -74,16 +73,10 @@ export default async function ProductPage({ params }: Props) {
 
   const queryClient = createServerQueryClient();
 
-  await Promise.all([
-    queryClient.prefetchQuery({
-      queryKey: ['product', slug],
-      queryFn: () => api.get(`/products/${slug}`, { server: true }),
-    }),
-    queryClient.prefetchQuery({
-      queryKey: AUTH_QUERY_KEY,
-      queryFn: () => authQueryFn(true),
-    }),
-  ]);
+  await queryClient.prefetchQuery({
+    queryKey: ['product', slug],
+    queryFn: () => api.get(`/products/${slug}`),
+  });
 
   return (
     <HydrationBoundary state={dehydrate(queryClient)}>

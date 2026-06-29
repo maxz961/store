@@ -78,7 +78,7 @@ export default async function PromotionPage({ params }: Props) {
 
   await queryClient.prefetchQuery({
     queryKey: ['promotions', 'slug', slug],
-    queryFn: () => api.get(`/promotions/slug/${slug}`, { server: true }),
+    queryFn: () => api.get(`/promotions/slug/${slug}`),
   });
 
   return (
